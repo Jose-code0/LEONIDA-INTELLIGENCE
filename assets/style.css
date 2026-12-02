@@ -1,0 +1,26 @@
+<style>
+:root {color-scheme: dark;}
+.stApp {background: radial-gradient(ellipse at 85% 0%,#302043 0%,transparent 45%),#100f20;}
+[data-testid="stHeader"] {background:rgba(16,15,32,.88);}
+[data-testid="stSidebar"] {background:#191528;}
+.block-container {max-width:1240px;padding-top:3.2rem;padding-bottom:2rem;}
+[data-testid="stMetric"] {background:linear-gradient(145deg,#251d39,#1a1729);border:1px solid #47314d;border-radius:15px;padding:17px 18px;}
+[data-testid="stMetricValue"] {color:#ffc3d6;}
+.stButton button {border-radius:9px;font-weight:750;letter-spacing:.035em;}
+.stButton button[kind="primary"] {background:linear-gradient(105deg,#f7a379,#e879be,#a98df8);color:#171022;border:0;}
+.hero {position:relative;isolation:isolate;overflow:hidden;min-height:390px;border-radius:24px;display:flex;align-items:flex-end;padding:42px;border:1px solid #986787;background-position:center;background-size:cover;box-shadow:0 18px 70px #06040d99;}
+.hero:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#100c20f7 0%,#140d27a0 36%,#19112615 100%);}
+.hero h1 {font-size:clamp(2.5rem,7vw,5.1rem);line-height:.92;font-weight:950;letter-spacing:-.07em;color:#fff0eb;margin:12px 0;max-width:850px;}
+.hero p {color:#fce0e9;font-size:1.03rem;max-width:570px;}
+.hero .eyebrow,.eyebrow {font-size:.72rem;letter-spacing:.22em;color:#f9abca;font-weight:800;text-transform:uppercase;}
+.hero .accent {color:#ffabcf;}
+.particles {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
+.particles i {position:absolute;bottom:-16px;display:block;border-radius:50%;background:#ffd3ed;box-shadow:0 0 10px #ff89cc;animation:rise linear infinite;opacity:0;}
+@keyframes rise {0%{transform:translate3d(0,0,0);opacity:0;} 15%{opacity:.65;} 80%{opacity:.35;} 100%{transform:translate3d(24px,-470px,0);opacity:0;}}
+@media(prefers-reduced-motion:reduce){.particles i{animation:none;display:none;}}
+.dash-head {border-radius:18px;min-height:150px;padding:25px 28px;background-position:center 44%;background-size:cover;border:1px solid #4a3654;}
+.dash-head h1 {font-size:clamp(1.9rem,4vw,3.3rem);margin:5px 0;color:#fff2f4;letter-spacing:-.045em;}
+.dash-head p {margin:0;color:#e6d1e5;}
+.insight {border-left:4px solid #f98fb9;background:#251b35;border-radius:8px;padding:15px 20px;margin:8px 0;}
+@media(max-width:650px){.hero{min-height:350px;padding:24px;}.block-container{padding-left:1rem;padding-right:1rem;}}
+</style>
