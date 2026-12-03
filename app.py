@@ -15,6 +15,104 @@ ASSETS = ROOT / 'assets'
 st.set_page_config(page_title='Leonida Intelligence | GTA VI', page_icon='🌴', layout='wide')
 st.markdown((ASSETS/'style.css').read_text(encoding='utf-8'), unsafe_allow_html=True)
 
+
+# Cinematic Update 2.0: trusted local CSS and JS, no external assets.
+CINEMATIC_CSS = r'''
+<style>
+/* CINEMATIC UPDATE — local styles; no network dependencies. */
+.hero,.dash-head {animation:li-enter .65s cubic-bezier(.2,.75,.25,1) both;}
+@keyframes li-enter {from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.hero:after {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(120deg,transparent 28%,#ffd4ef13 48%,transparent 66%);background-size:240% 100%;animation:li-sweep 13s ease-in-out infinite;}
+@keyframes li-sweep {0%,100%{background-position:100% 0}50%{background-position:0% 0}}
+.hero .accent {text-shadow:0 0 26px #ff84c24a;}
+.particles i:nth-child(3n){background:#ffd3a4;box-shadow:0 0 12px #ffac82;}
+.particles i:nth-child(5n){background:#bda5ff;box-shadow:0 0 12px #a68cff;}
+[data-testid="stMetric"] {background:linear-gradient(145deg,#30223cdd,#171629eb);border-color:#9b6a944d;box-shadow:0 8px 24px #09061340;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;}
+[data-testid="stMetric"]:hover {transform:translateY(-3px);border-color:#f0a4cc99;box-shadow:0 10px 30px #e982ba16;}
+[data-testid="stMetricValue"] {text-shadow:0 0 14px #ff8ec133;}
+.stButton button {transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;}
+.stButton button:hover {transform:translateY(-2px);box-shadow:0 5px 22px #ed8cc43d;filter:brightness(1.09);}
+.stButton button:active {transform:translateY(0) scale(.98);}
+.stButton button:focus-visible {outline:2px solid #ffc6e4;outline-offset:3px;}
+[data-testid="stPlotlyChart"] {border:1px solid #7f587b38;border-radius:14px;padding:6px;transition:border-color .25s ease;}
+[data-testid="stPlotlyChart"]:hover {border-color:#d69ac27a;}
+.insight {box-shadow:0 0 18px #f98fb910;}
+.li-radio {display:inline-flex;align-items:center;gap:5px;letter-spacing:.05em;font-weight:750;color:#ffc3df;}
+.li-radio-mark {display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#ff9acb;box-shadow:0 0 9px #ff9acb;animation:li-pulse 2.8s ease-in-out infinite;}
+@keyframes li-pulse {0%,100%{opacity:.55}50%{opacity:1}}
+#li-pointer-layer {position:fixed;inset:0;z-index:999999;pointer-events:none;overflow:hidden;}
+#li-pointer-glow {position:absolute;left:0;top:0;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle,#ffaad32b 0%,#f184c114 32%,transparent 70%);opacity:0;transition:opacity .2s ease;will-change:transform;pointer-events:none;}
+.li-pointer-spark {position:absolute;width:3px;height:3px;border-radius:50%;background:#ffcee6;box-shadow:0 0 7px #ff9bc8;pointer-events:none;}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .stApp {cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L4 19L9 14L13 21L16 19L12 12L19 11Z' fill='%23fff0f8' stroke='%23b94f8c' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2,auto;}
+  .stApp button:not(:disabled), .stApp a {cursor:pointer;}
+  .stApp input, .stApp textarea {cursor:text;}
+}
+@media (prefers-reduced-motion:reduce), (pointer:coarse) {
+ #li-pointer-layer{display:none!important;}
+}
+@media (prefers-reduced-motion:reduce) {
+ .hero,.dash-head,.hero:after,.li-radio-mark{animation:none!important;}
+ [data-testid="stMetric"],.stButton button,[data-testid="stPlotlyChart"]{transition:none!important;}
+ [data-testid="stMetric"]:hover,.stButton button:hover{transform:none!important;}
+}
+</style>
+'''
+CINEMATIC_JS = r'''
+(function (win) {
+  'use strict';
+  const doc = win.document;
+  if (win.__leonidaCinematicV2) return;
+  win.__leonidaCinematicV2 = true;
+  const allowed = win.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let layer, glow, raf = 0, x = 0, y = 0, lastSpark = 0, lastX = -100, lastY = -100;
+  const sparks = new Set();
+  function mount() {
+    if (layer && layer.isConnected) return;
+    layer = doc.createElement('div'); layer.id = 'li-pointer-layer'; layer.setAttribute('aria-hidden', 'true');
+    glow = doc.createElement('div'); glow.id = 'li-pointer-glow';
+    layer.appendChild(glow); doc.body.appendChild(layer);
+  }
+  function hide() { if (glow) glow.style.opacity = '0'; }
+  function draw() {
+    raf = 0;
+    if (!allowed.matches || doc.hidden) { hide(); return; }
+    mount();
+    glow.style.transform = 'translate3d(' + (x-62) + 'px,' + (y-62) + 'px,0)';
+    glow.style.opacity = '1';
+    const now = win.performance.now();
+    if (now-lastSpark < 65 || Math.hypot(x-lastX,y-lastY) < 16 || sparks.size >= 8) return;
+    lastSpark = now; lastX = x; lastY = y;
+    const spark = doc.createElement('i'); spark.className = 'li-pointer-spark';
+    spark.style.left = x + 'px'; spark.style.top = y + 'px';
+    layer.appendChild(spark); sparks.add(spark);
+    const remove = () => { spark.remove(); sparks.delete(spark); };
+    if (!spark.animate) { remove(); return; }
+    const anim = spark.animate([{opacity:.65,transform:'translate(0,0) scale(1)'},{opacity:0,transform:'translate(-5px,8px) scale(.3)'}],{duration:420,easing:'ease-out'});
+    anim.onfinish = remove; anim.oncancel = remove;
+  }
+  doc.addEventListener('pointermove', function(e) {
+    if (!allowed.matches || e.pointerType === 'touch' || doc.hidden) return;
+    x = e.clientX; y = e.clientY;
+    if (!raf) raf = win.requestAnimationFrame(draw);
+  }, {passive:true});
+  doc.addEventListener('pointerout', e => {if (!e.relatedTarget) hide();}, {passive:true});
+  win.addEventListener('blur', hide);
+  doc.addEventListener('visibilitychange', () => {if (doc.hidden) hide();});
+  if (allowed.addEventListener) allowed.addEventListener('change', hide);
+})(window);
+'''
+
+def cinematic_effects():
+    st.markdown(CINEMATIC_CSS, unsafe_allow_html=True)
+    import inspect
+    if 'unsafe_allow_javascript' in inspect.signature(st.html).parameters:
+        st.html('<script>' + CINEMATIC_JS + '</script>', unsafe_allow_javascript=True)
+    else:
+        from streamlit.components.v1 import html as component_html
+        fallback = CINEMATIC_JS.replace('})(window);', '})(window.parent);')
+        component_html('<script>try {' + fallback + '} catch (e) { /* CSS effects remain active */ }</script>', height=0, scrolling=False)
+
 @st.cache_data(show_spinner=False)
 def image_uri():
     return 'data:image/webp;base64,' + base64.b64encode((ASSETS/'vice-city.webp').read_bytes()).decode('ascii')
@@ -30,9 +128,14 @@ def music():
     if not track.exists():
         track = ASSETS/'ambiente.wav'
     if track.exists():
-        with st.expander('Radio Leonida · música ambiental opcional', expanded=False):
-            st.audio(str(track), format='audio/mpeg' if track.suffix=='.mp3' else 'audio/wav', loop=True, autoplay=False)
-            st.caption('Pulsa reproducir para activar el sonido. Puedes pausarlo o cambiar su volumen.')
+        # Mantener el reproductor en la misma posición del árbol de Streamlit
+        # en todas las vistas y reruns, sin recrearlo dentro de cada pantalla.
+        label, player = st.columns([1, 2], vertical_alignment='center')
+        with label:
+            st.markdown('<span class="li-radio"><span class="li-radio-mark" aria-hidden="true"></span>RADIO LEONIDA · FM</span>', unsafe_allow_html=True)
+            st.caption('Sonido ambiental · pulsa el altavoz para silenciar')
+        with player:
+            st.audio(str(track), format='audio/mpeg' if track.suffix=='.mp3' else 'audio/wav', loop=True, autoplay=True)
 
 
 def welcome():
@@ -46,7 +149,6 @@ def welcome():
         if st.button('EXPLORAR DASHBOARD  →',type='primary',use_container_width=True):
             st.session_state.entered=True
             st.rerun()
-    music()
     st.caption('Proyecto educativo no oficial. Imagen de portada aportada por el usuario. Fuente de datos: GTA Town.')
 
 
@@ -136,8 +238,11 @@ def dashboard():
         st.write('Columnas originales de la API:',report['columnas_originales'])
         st.write('Extract: GET con timeout. Transform: normalización JSON a DataFrame, validación y eliminación de duplicados. Load: DataFrame en memoria y caché. Present: filtros, indicadores, visualizaciones, tabla y conclusión.')
         st.write('API pública:',API_URL)
-    music()
     st.markdown(f'Datos: [GTA Town]({SOURCE}) · [API JSON]({API_URL}) · Proyecto académico no afiliado a Rockstar Games.')
+
+# Un único reproductor compartido por la portada y el dashboard.
+music()
+cinematic_effects()
 
 if 'entered' not in st.session_state:
     st.session_state.entered=False
